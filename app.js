@@ -120,20 +120,44 @@
       </div>`;
   }
 
+  // Mostra uma lista de passos ilustrados, um de cada vez, dentro do elemento "alvo".
+  function stepper(alvo, passos, aoTerminar, rotuloFim) {
+    let i = 0;
+    const desenhar = () => {
+      const p = passos[i];
+      const ultimo = i === passos.length - 1;
+      alvo.innerHTML = `
+        <div class="passo">
+          <div class="passo-num">Passo ${i + 1} de ${passos.length}</div>
+          <div class="kangu-fala"><span class="kangu">🦘</span><div class="balao">${esc(p.texto)}</div></div>
+          <div class="cena-box">${window.KangooCenas.desenhar(p.cena)}</div>
+          <div class="acoes">
+            ${i > 0 ? '<button class="botao secundario" data-passo="voltar">◀ Voltar</button>' : ""}
+            ${ultimo ? (aoTerminar ? `<button class="botao" data-passo="fim">${rotuloFim}</button>` : "") : '<button class="botao" data-passo="proximo">Próximo passo ▶</button>'}
+          </div>
+        </div>`;
+      alvo.querySelectorAll("[data-passo]").forEach(b => b.addEventListener("click", ev => {
+        ev.stopPropagation();
+        const a = b.dataset.passo;
+        if (a === "proximo") { i++; desenhar(); }
+        else if (a === "voltar") { i--; desenhar(); }
+        else if (a === "fim" && aoTerminar) aoTerminar();
+      }));
+    };
+    desenhar();
+  }
+
   function telaLicao(faseId) {
     const f = nivelAtual().fases.find(x => x.id === faseId);
     tela.innerHTML = `
       <div class="cartao licao">
         <h1>${f.icone} ${esc(f.nome)}</h1>
         <p class="sub">Chave: ${esc(f.chave)}</p>
-        <ol>${f.licao.map(l => `<li>${esc(l)}</li>`).join("")}</ol>
         <div class="truque">💡 ${esc(f.truque)}</div>
-        <p>Você vai responder 5 questões e depois enfrentar o chefe. Responda rápido para ganhar bônus!</p>
-        <div class="acoes">
-          <button class="botao" data-acao="jogar" data-fase="${f.id}">Vamos lá!</button>
-          <button class="botao secundario" data-acao="mapa">Voltar</button>
-        </div>
+        <div id="licao-passos"></div>
+        <div class="acoes"><button class="botao secundario" data-acao="mapa">Voltar ao mapa</button></div>
       </div>`;
+    stepper(document.getElementById("licao-passos"), f.licao, () => iniciarRodada(f.id), "Vamos jogar! 🚀");
   }
 
   // ---------- rodada ----------
@@ -174,10 +198,12 @@
       <div class="cartao">
         ${tag}
         <p class="enunciado">${esc(q.texto)}</p>
+        ${q.cena ? `<div class="cena-box" id="rascunho">${window.KangooCenas.desenhar(q.cena)}</div><p class="dica-rascunho">✏️ Rascunho: toque nos desenhos para riscar ou marcar.</p>` : ""}
         <div class="opcoes">${q.opcoes.map((o, k) => `<button class="opcao" data-acao="responder" data-k="${k}"><b>(${LETRAS[k]})</b>${esc(o)}</button>`).join("")}</div>
         <div id="extra"></div>
-        <div class="acoes" id="acoes-questao"><button class="botao secundario" data-acao="dica">💡 Dica (vale metade)</button></div>
+        <div class="acoes" id="acoes-questao"><button class="botao secundario" data-acao="dica">🦘 Pedir ajuda ao Kangu (vale metade)</button></div>
       </div>`;
+    if (q.cena) window.KangooCenas.ativarRascunho(document.getElementById("rascunho"));
     clearInterval(relogio);
     const limite = TEMPO_BONUS[q.pts];
     const atualizar = () => {
@@ -196,7 +222,7 @@
     if (rodada.respondida || rodada.usouDica) return;
     rodada.usouDica = true;
     const q = rodada.lista[rodada.i];
-    document.getElementById("extra").innerHTML = `<div class="dica">💡 ${esc(q.dica)}</div>`;
+    document.getElementById("extra").innerHTML = `<div class="kangu-fala"><span class="kangu">🦘</span><div class="balao">Pense assim: ${esc(q.dica)}</div></div>`;
     const b = document.querySelector('[data-acao="dica"]');
     if (b) b.disabled = true;
   }
@@ -229,10 +255,22 @@
       else if (idx === k) b.classList.add("errada");
     });
     const titulo = certo ? `✅ Certo! +${ganho} pontos${rapido ? " (com bônus ⚡)" : ""}` : `❌ Não foi dessa vez. A resposta é (${LETRAS[q.certa]}).`;
-    document.getElementById("extra").innerHTML += `<div class="solucao ${certo ? "ok" : "nao"}"><b>${titulo}</b><br>${esc(q.solucao)}</div>`;
+    if (certo) festejar();
     const ultima = rodada.i === rodada.lista.length - 1;
-    document.getElementById("acoes-questao").innerHTML =
-      `<button class="botao" data-acao="proxima">${ultima ? "Ver resultado" : (rodada.lista[rodada.i + 1].chefe ? "Enfrentar o chefe 👑" : "Próxima")}</button>`;
+    const rotulo = ultima ? "Ver resultado" : (rodada.lista[rodada.i + 1].chefe ? "Enfrentar o chefe 👑" : "Próxima questão");
+    document.getElementById("extra").innerHTML = `<div class="solucao ${certo ? "ok" : "nao"}"><b>${titulo}</b></div>
+      <h3 class="como-pensar">🧠 Como pensar</h3><div id="passos-solucao"></div>`;
+    document.getElementById("acoes-questao").innerHTML = `<button class="botao secundario" data-acao="proxima">Pular para a ${ultima ? "pontuação" : "próxima"}</button>`;
+    stepper(document.getElementById("passos-solucao"), q.passos || [{ texto: q.solucao || "" }], proxima, rotulo + " ▶");
+    document.querySelector(".como-pensar").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function festejar() {
+    const el = document.createElement("div");
+    el.className = "festa";
+    el.innerHTML = ["🦘", "⭐", "🎉", "✨", "⭐", "🎊"].map((e, i) => `<span style="left:${10 + i * 15}%;animation-delay:${i * 0.07}s">${e}</span>`).join("");
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1400);
   }
 
   function proxima() {

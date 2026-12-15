@@ -199,3 +199,77 @@ input[type=text] {
 
 .placar-grande { font-size: 44px; font-weight: 800; color: var(--laranja-escuro); }
 .opcao:disabled { color: var(--texto); cursor: default; }
+
+/* ---------- cenas ilustradas ---------- */
+.cena-box {
+  background: #fffdf7;
+  border: 2px dashed var(--borda);
+  border-radius: 16px;
+  padding: 10px;
+  margin: 10px 0;
+  text-align: center;
+}
+.cena { width: 100%; max-height: 260px; }
+.cena-pequena { max-width: 240px; }
+.cena text { font-family: inherit; }
+.cena .legenda { fill: var(--texto); }
+.cena .ficha { fill: #ffe7d4; stroke: var(--laranja); stroke-width: 2; }
+.cena .ficha-txt { fill: var(--laranja-escuro); }
+.cena .base { fill: #8a6d4b; }
+.cena .braco { stroke: #8a6d4b; stroke-width: 6; stroke-linecap: round; }
+.cena .prato { fill: none; stroke: #8a6d4b; stroke-width: 4; stroke-linecap: round; }
+.cena .peso { fill: #2b2238; }
+.cena .peso-txt { fill: #fff; }
+.cena .barra-a { fill: #bfe3ff; stroke: var(--azul); stroke-width: 2; }
+.cena .barra-b { fill: #ffd8bd; stroke: var(--laranja); stroke-width: 2; }
+.cena .barra-c { fill: #c9f0d8; stroke: var(--verde); stroke-width: 2; }
+.cena .barra-txt { fill: var(--texto); }
+.cena .destaque-txt { fill: var(--laranja-escuro); }
+.cena .predio { fill: #f3e9da; stroke: var(--borda); stroke-width: 2; }
+.cena .mesa { fill: #f3e2c7; stroke: #c9a979; stroke-width: 3; }
+.cena .brilho { fill: #fff1a8; stroke: var(--ouro); stroke-width: 3; }
+.cena .risco line { stroke: var(--vermelho); stroke-width: 5; stroke-linecap: round; opacity: 0; }
+.cena .item.riscado > *:not(.risco) { opacity: .3; }
+.cena .item.riscado .risco line { opacity: 1; }
+.cena .casa rect { fill: #fff; stroke: var(--borda); stroke-width: 2; }
+.cena .casa text { fill: var(--texto); }
+.cena .casa.sim rect { fill: #e8f8ef; stroke: var(--verde); }
+.cena .casa.sim text { fill: var(--verde); }
+.cena .casa.nao rect { fill: #fdecec; stroke: var(--vermelho); }
+.cena .casa.nao text { fill: var(--vermelho); }
+.cena .casa.txt rect { fill: #eef4ff; stroke: var(--azul); }
+.cena .casa.foco rect { fill: #fff1a8; stroke: var(--ouro); }
+.cena .casa.fixa text { fill: var(--laranja-escuro); }
+.dica-rascunho { color: var(--suave); font-size: 15px; margin: 0 0 12px; }
+
+/* ---------- Kangu, o mascote ---------- */
+.kangu-fala { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0; }
+.kangu { font-size: 44px; line-height: 1; animation: pulo 1.6s ease-in-out infinite; }
+.balao {
+  position: relative;
+  background: #eef4ff;
+  border: 2px solid var(--azul);
+  border-radius: 16px;
+  padding: 10px 14px;
+  font-weight: 700;
+}
+.balao::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 14px;
+  border: 8px solid transparent;
+  border-right-color: var(--azul);
+  border-left: 0;
+}
+@keyframes pulo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+.passo { animation: aparecer .35s ease-out; }
+.passo-num { color: var(--suave); font-weight: 800; font-size: 14px; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.como-pensar { margin-top: 18px; }
+
+/* ---------- festa ao acertar ---------- */
+.festa { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+.festa span { position: absolute; bottom: -40px; font-size: 40px; animation: subir 1.3s ease-out forwards; }
+@keyframes subir { to { transform: translateY(-85vh) rotate(25deg); opacity: 0; } }
