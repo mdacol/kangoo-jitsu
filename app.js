@@ -13,6 +13,17 @@
     { e: "🦉", estrelas: 6 }, { e: "🐉", estrelas: 8 }, { e: "🦄", estrelas: 10 }, { e: "🤖", estrelas: 12 }
   ];
 
+  // Estilos de aprendizado, definidos pelo teste de nível.
+  const ESTILOS = {
+    iniciante: { icone: "🌱", titulo: "Iniciante", tempo: 1.5, dicaGratis: true, desenhoAberto: true, solucaoAberta: true, licaoCompleta: true,
+      desc: "Lição completa com desenhos, ajuda do Kangu sem perder pontos e solução passo a passo sempre aberta. Mais tempo para o bônus." },
+    medio: { icone: "🌿", titulo: "Médio", tempo: 1, dicaGratis: false, desenhoAberto: true, solucaoAberta: true, licaoCompleta: true,
+      desc: "Lição com desenhos, ajuda do Kangu vale metade dos pontos e solução passo a passo depois de cada questão." },
+    avancado: { icone: "🌳", titulo: "Avançado", tempo: 0.75, dicaGratis: false, desenhoAberto: false, solucaoAberta: false, licaoCompleta: false,
+      desc: "Vai direto ao truque. Desenho e solução aparecem só se pedir, e o tempo do bônus é menor." }
+  };
+  function estilo() { const j = jogador(); return ESTILOS[(j && j.estilo) || "medio"]; }
+
   const MEDALHAS = [
     { id: "primeira", nome: "Primeira fase", icone: "🥉", desc: "Ganhou estrela numa fase" },
     { id: "perfeito", nome: "Perfeito", icone: "🥇", desc: "5 acertos sem dica" },
@@ -110,8 +121,13 @@
           <span class="icone">${f.icone}</span><strong>${esc(f.nome)}</strong><small>${esc(f.chave)}</small>${status}
         </button>`;
     }).join("");
+    const est = j.estilo ? ESTILOS[j.estilo] : null;
+    const faixa = est
+      ? `<div class="faixa-estilo">${est.icone} Modo <b>${est.titulo}</b> <button class="botao secundario mini" data-acao="estilo">mudar</button></div>`
+      : `<div class="faixa-estilo aviso">🦘 Faça o teste de nível para o Kangu saber como ensinar você. <button class="botao mini" data-acao="teste">Fazer teste</button></div>`;
     tela.innerHTML = `
       <h1>${esc(nivel.nome)}: escolha uma fase</h1>
+      ${faixa}
       <p class="sub">Cada fase treina uma chave de resolução. Total: ${totalEstrelas(j)} ★</p>
       <div class="grade">${cartoes}</div>
       <div class="acoes">
@@ -157,7 +173,110 @@
         <div id="licao-passos"></div>
         <div class="acoes"><button class="botao secundario" data-acao="mapa">Voltar ao mapa</button></div>
       </div>`;
-    stepper(document.getElementById("licao-passos"), f.licao, () => iniciarRodada(f.id), "Vamos jogar! 🚀");
+    const alvo = document.getElementById("licao-passos");
+    if (estilo().licaoCompleta) stepper(alvo, f.licao, () => iniciarRodada(f.id), "Vamos jogar! 🚀");
+    else {
+      alvo.innerHTML = `<div class="acoes"><button class="botao" data-acao="jogar" data-fase="${f.id}">Vamos jogar! 🚀</button>
+        <button class="botao secundario" id="ver-licao">Ver exemplo passo a passo</button></div>`;
+      document.getElementById("ver-licao").addEventListener("click", () => stepper(alvo, f.licao, () => iniciarRodada(f.id), "Vamos jogar! 🚀"));
+    }
+  }
+
+  // Desenho de rascunho com botão de recomeçar. Itens podem ser riscados (toque) ou arrastados.
+  function montarRascunho(alvo, cena) {
+    alvo.innerHTML = `<div class="cena-box" id="rascunho">${window.KangooCenas.desenhar(cena)}</div>
+      <div class="rascunho-barra"><p class="dica-rascunho">✏️ Rascunho: toque para riscar ou marcar, arraste para mudar de lugar.</p>
+      <button class="botao secundario mini" id="reset-rascunho">↺ Recomeçar</button></div>`;
+    window.KangooCenas.ativarRascunho(document.getElementById("rascunho"));
+    document.getElementById("reset-rascunho").addEventListener("click", () => montarRascunho(alvo, cena));
+  }
+
+  // ---------- teste de nível ----------
+  let teste = null;
+
+  function telaTesteIntro() {
+    atualizarTopo();
+    const j = jogador();
+    tela.innerHTML = `
+      <div class="cartao" style="text-align:center">
+        <div class="kangu-grande">🦘</div>
+        <h1>Oi, ${esc(j.nome)}! Eu sou o Kangu.</h1>
+        <p>Antes de começar, vamos fazer <b>6 desafios rapidinhos</b>, do mais fácil ao mais difícil.</p>
+        <p class="sub">Não vale ponto e não tem problema errar: é só para eu saber como explicar as coisas para você. Use os desenhos como rascunho!</p>
+        <div class="acoes" style="justify-content:center">
+          <button class="botao" data-acao="teste-comecar">Começar os desafios</button>
+          <button class="botao secundario" data-acao="estilo">Pular e escolher o modo</button>
+        </div>
+      </div>`;
+  }
+
+  function iniciarTeste() {
+    const lista = (window.KANGOO_TESTES || {})[jogador().nivel] || [];
+    teste = { lista: lista.map(q => prepararQuestao(q)), i: 0, peso: 0 };
+    mostrarTeste();
+  }
+
+  function mostrarTeste() {
+    const q = teste.lista[teste.i];
+    const pontinhos = teste.lista.map((_, k) => `<span class="pontinho ${k < teste.i ? "feito" : k === teste.i ? "atual" : ""}"></span>`).join("");
+    tela.innerHTML = `
+      <div class="barra"><span>Desafio ${teste.i + 1} de ${teste.lista.length}</span><span class="pontinhos">${pontinhos}</span></div>
+      <div class="cartao">
+        <p class="enunciado">${esc(q.texto)}</p>
+        <div id="area-desenho"></div>
+        <div class="opcoes">${q.opcoes.map((o, k) => `<button class="opcao" data-acao="teste-responder" data-k="${k}"><b>(${LETRAS[k]})</b>${esc(o)}</button>`).join("")}</div>
+        <div id="extra"></div>
+      </div>`;
+    if (q.cena) montarRascunho(document.getElementById("area-desenho"), q.cena);
+  }
+
+  function responderTeste(k) {
+    const q = teste.lista[teste.i];
+    if (q.respondida) return;
+    q.respondida = true;
+    const certo = k === q.certa;
+    if (certo) { teste.peso += q.pts - 2; festejar(); }
+    document.querySelectorAll(".opcao").forEach((b, idx) => {
+      b.disabled = true;
+      if (idx === k) b.classList.add(certo ? "certa" : "escolhida");
+    });
+    const ultimo = teste.i === teste.lista.length - 1;
+    document.getElementById("extra").innerHTML = `
+      <div class="kangu-fala"><span class="kangu">🦘</span><div class="balao">${certo ? "Mandou bem!" : "Anotado! Esse tipo de desafio a gente vai treinar junto."}</div></div>
+      <div class="acoes"><button class="botao" data-acao="teste-proximo">${ultimo ? "Ver meu modo" : "Próximo desafio ▶"}</button></div>`;
+  }
+
+  function resultadoTeste() {
+    const p = teste.peso;
+    const chave = p <= 4 ? "iniciante" : p <= 8 ? "medio" : "avancado";
+    const j = jogador();
+    j.estilo = chave; j.teste = { peso: p, data: new Date().toISOString().slice(0, 10) };
+    salvar();
+    const e = ESTILOS[chave];
+    tela.innerHTML = `
+      <div class="cartao" style="text-align:center">
+        <div class="kangu-grande">${e.icone}</div>
+        <h1>Seu modo: ${e.titulo}</h1>
+        <p>${esc(e.desc)}</p>
+        <p class="sub">Você fez ${p} de 12 pontos no teste. Dá para mudar o modo quando quiser, no mapa.</p>
+        <div class="acoes" style="justify-content:center"><button class="botao" data-acao="mapa">Ir para o mapa 🗺️</button></div>
+      </div>`;
+  }
+
+  function telaEstilo() {
+    const j = jogador();
+    const cards = Object.entries(ESTILOS).map(([k, e]) => `
+      <button class="perfil ${j.estilo === k ? "sel-estilo" : ""}" data-acao="escolher-estilo" data-estilo="${k}">
+        <span class="avatar">${e.icone}</span><strong>${e.titulo}</strong><small>${esc(e.desc)}</small>
+      </button>`).join("");
+    tela.innerHTML = `
+      <h1>Como o Kangu deve ensinar?</h1>
+      <p class="sub">Escolha um modo ou refaça o teste.</p>
+      <div class="grade">${cards}</div>
+      <div class="acoes">
+        <button class="botao" data-acao="teste-comecar">Refazer o teste</button>
+        <button class="botao secundario" data-acao="mapa">Voltar</button>
+      </div>`;
   }
 
   // ---------- rodada ----------
@@ -167,7 +286,7 @@
   function prepararQuestao(q) {
     // Alternativas numéricas ficam em ordem, como na prova. As outras são sorteadas,
     // mas "Não dá para saber" fica sempre por último.
-    const numericas = q.opcoes.every(o => /^\d/.test(o));
+    const numericas = q.opcoes.every(o => /\d/.test(o) || /^Não dá/.test(o));
     let ordem = [0, 1, 2, 3, 4];
     if (q.embaralhar || !numericas) {
       const fixas = ordem.filter(i => /^Não dá/.test(q.opcoes[i]));
@@ -198,14 +317,21 @@
       <div class="cartao">
         ${tag}
         <p class="enunciado">${esc(q.texto)}</p>
-        ${q.cena ? `<div class="cena-box" id="rascunho">${window.KangooCenas.desenhar(q.cena)}</div><p class="dica-rascunho">✏️ Rascunho: toque nos desenhos para riscar ou marcar.</p>` : ""}
+        <div id="area-desenho"></div>
         <div class="opcoes">${q.opcoes.map((o, k) => `<button class="opcao" data-acao="responder" data-k="${k}"><b>(${LETRAS[k]})</b>${esc(o)}</button>`).join("")}</div>
         <div id="extra"></div>
-        <div class="acoes" id="acoes-questao"><button class="botao secundario" data-acao="dica">🦘 Pedir ajuda ao Kangu (vale metade)</button></div>
+        <div class="acoes" id="acoes-questao"><button class="botao secundario" data-acao="dica">🦘 Pedir ajuda ao Kangu ${estilo().dicaGratis ? "(grátis)" : "(vale metade)"}</button></div>
       </div>`;
-    if (q.cena) window.KangooCenas.ativarRascunho(document.getElementById("rascunho"));
+    const area = document.getElementById("area-desenho");
+    if (q.cena) {
+      if (estilo().desenhoAberto) montarRascunho(area, q.cena);
+      else {
+        area.innerHTML = '<div class="acoes" style="margin:6px 0 14px"><button class="botao secundario mini" id="abrir-desenho">✏️ Mostrar desenho</button></div>';
+        document.getElementById("abrir-desenho").addEventListener("click", () => montarRascunho(area, q.cena));
+      }
+    }
     clearInterval(relogio);
-    const limite = TEMPO_BONUS[q.pts];
+    const limite = Math.round(TEMPO_BONUS[q.pts] * estilo().tempo);
     const atualizar = () => {
       const passou = Math.floor((Date.now() - rodada.inicio) / 1000);
       const el = document.getElementById("tempo");
@@ -237,8 +363,8 @@
     let ganho = 0, rapido = false;
     if (certo) {
       ganho = q.pts;
-      if (rodada.usouDica) ganho = Math.floor(q.pts / 2);
-      else if (segundos <= TEMPO_BONUS[q.pts]) { ganho += BONUS[q.pts]; rapido = true; }
+      if (rodada.usouDica) { if (!estilo().dicaGratis) ganho = Math.floor(q.pts / 2); }
+      else if (segundos <= TEMPO_BONUS[q.pts] * estilo().tempo) { ganho += BONUS[q.pts]; rapido = true; }
     }
     rodada.pontos += ganho;
     if (q.chefe) rodada.chefeVencido = certo;
@@ -261,8 +387,16 @@
     document.getElementById("extra").innerHTML = `<div class="solucao ${certo ? "ok" : "nao"}"><b>${titulo}</b></div>
       <h3 class="como-pensar">🧠 Como pensar</h3><div id="passos-solucao"></div>`;
     document.getElementById("acoes-questao").innerHTML = `<button class="botao secundario" data-acao="proxima">Pular para a ${ultima ? "pontuação" : "próxima"}</button>`;
-    stepper(document.getElementById("passos-solucao"), q.passos || [{ texto: q.solucao || "" }], proxima, rotulo + " ▶");
-    document.querySelector(".como-pensar").scrollIntoView({ behavior: "smooth", block: "start" });
+    const passos = q.passos || [{ texto: q.solucao || "" }];
+    const caixa = document.getElementById("passos-solucao");
+    if (estilo().solucaoAberta || !certo) {
+      stepper(caixa, passos, proxima, rotulo + " ▶");
+      document.querySelector(".como-pensar").scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      caixa.innerHTML = `<div class="acoes"><button class="botao" data-acao="proxima">${rotulo} ▶</button><button class="botao secundario" id="ver-solucao">Ver passo a passo</button></div>`;
+      document.getElementById("acoes-questao").innerHTML = "";
+      document.getElementById("ver-solucao").addEventListener("click", () => stepper(caixa, passos, proxima, rotulo + " ▶"));
+    }
   }
 
   function festejar() {
@@ -354,7 +488,7 @@
         const nome = document.getElementById("nome").value.trim();
         if (!nome) { document.getElementById("nome").focus(); return; }
         const j = { id: String(Date.now()), nome, nivel: "E", avatar: avatarEscolhido, pontos: 0, fases: {}, medalhas: [] };
-        salvo.jogadores.push(j); salvo.atual = j.id; salvar(); telaMapa(); break;
+        salvo.jogadores.push(j); salvo.atual = j.id; salvar(); telaTesteIntro(); break;
       }
       case "escolher": salvo.atual = d.id; salvar(); telaMapa(); break;
       case "mapa": clearInterval(relogio); telaMapa(); break;
@@ -366,6 +500,12 @@
       case "medalhas": telaMedalhas(); break;
       case "avatar": jogador().avatar = d.e; salvar(); atualizarTopo(); telaMedalhas(); break;
       case "ranking": telaRanking(); break;
+      case "teste": telaTesteIntro(); break;
+      case "teste-comecar": iniciarTeste(); break;
+      case "teste-responder": responderTeste(Number(d.k)); break;
+      case "teste-proximo": if (teste.i < teste.lista.length - 1) { teste.i++; mostrarTeste(); } else resultadoTeste(); break;
+      case "estilo": telaEstilo(); break;
+      case "escolher-estilo": jogador().estilo = d.estilo; salvar(); telaMapa(); break;
     }
   });
 

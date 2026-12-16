@@ -273,3 +273,24 @@ input[type=text] {
 .festa { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 .festa span { position: absolute; bottom: -40px; font-size: 40px; animation: subir 1.3s ease-out forwards; }
 @keyframes subir { to { transform: translateY(-85vh) rotate(25deg); opacity: 0; } }
+.cena .item.arrastando { cursor: grabbing; filter: drop-shadow(0 4px 4px rgba(0,0,0,.25)); }
+.rascunho-barra { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 12px; }
+.rascunho-barra .dica-rascunho { margin: 0; }
+.botao.mini { padding: 6px 12px; font-size: 15px; box-shadow: 0 3px 0 var(--borda); }
+
+/* ---------- teste de nível e modos ---------- */
+.kangu-grande { font-size: 84px; animation: pulo 1.6s ease-in-out infinite; }
+.faixa-estilo {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: #eef8f1; border: 2px solid #bfe8cf; border-radius: 14px;
+  padding: 8px 14px; margin-bottom: 12px; font-weight: 700;
+}
+.faixa-estilo.aviso { background: #fff1c7; border-color: var(--ouro); }
+.pontinhos { display: flex; gap: 6px; }
+.pontinho { width: 14px; height: 14px; border-radius: 50%; background: #e6dccb; display: inline-block; }
+.pontinho.feito { background: var(--laranja); }
+.pontinho.atual { background: var(--azul); }
+.opcao.escolhida { border-color: var(--azul); background: #eef4ff; }
+.perfil small { display: block; color: var(--suave); font-size: 14px; margin-top: 6px; }
+.perfil.sel-estilo { border-color: var(--laranja); background: #fff4ea; }
+.cena svg, .cena { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }

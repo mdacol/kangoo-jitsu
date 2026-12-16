@@ -177,17 +177,41 @@
     return f ? f(cena) : "";
   }
 
-  // Rascunho: tocar num item risca, tocar numa casa marca ✓ / ✗ / vazio, tocar numa casa de número troca o número.
+  // Rascunho: tocar num item risca; arrastar um item muda ele de lugar;
+  // tocar numa casa marca ✓ / ✗ / vazio; tocar numa casa de número troca o número.
   function ativarRascunho(raiz, valores) {
+    raiz.querySelectorAll("svg").forEach(svg => { svg.style.touchAction = "none"; });
     raiz.querySelectorAll('[data-riscavel="1"]').forEach(g => {
-      g.style.cursor = "pointer";
-      g.addEventListener("click", () => g.classList.toggle("riscado"));
+      g.style.cursor = "grab";
+      let ini = null;
+      g.addEventListener("pointerdown", ev => {
+        const svg = g.ownerSVGElement;
+        const esc = 1 / (svg.getScreenCTM().a || 1);
+        ini = { x: ev.clientX, y: ev.clientY, dx: Number(g.dataset.dx || 0), dy: Number(g.dataset.dy || 0), esc, moveu: false };
+        g.setPointerCapture(ev.pointerId);
+      });
+      g.addEventListener("pointermove", ev => {
+        if (!ini) return;
+        const mx = ev.clientX - ini.x, my = ev.clientY - ini.y;
+        if (!ini.moveu && Math.hypot(mx, my) < 6) return;
+        if (!ini.moveu) { ini.moveu = true; g.classList.add("arrastando"); g.ownerSVGElement.appendChild(g); }
+        const dx = ini.dx + mx * ini.esc, dy = ini.dy + my * ini.esc;
+        g.dataset.dx = dx; g.dataset.dy = dy;
+        g.setAttribute("transform", `translate(${dx} ${dy})`);
+      });
+      const soltar = () => {
+        if (!ini) return;
+        if (!ini.moveu) g.classList.toggle("riscado");
+        g.classList.remove("arrastando");
+        ini = null;
+      };
+      g.addEventListener("pointerup", soltar);
+      g.addEventListener("pointercancel", soltar);
     });
     raiz.querySelectorAll('[data-casa="1"]').forEach(g => {
-      g.style.cursor = "pointer";
       const txt = g.querySelector("text");
-      if (txt.textContent && !g.classList.contains("rasc")) return; // casas já preenchidas pelo enunciado não mudam
-      g.classList.add("rasc");
+      if (txt.textContent) return; // casas já preenchidas pelo enunciado não mudam
+      g.style.cursor = "pointer";
       g.addEventListener("click", () => {
         const ordem = ["", "✓", "✗"];
         const prox = ordem[(ordem.indexOf(txt.textContent) + 1) % 3];
