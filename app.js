@@ -137,14 +137,14 @@
   }
 
   // Mostra uma lista de passos ilustrados, um de cada vez, dentro do elemento "alvo".
-  function stepper(alvo, passos, aoTerminar, rotuloFim) {
+  function stepper(alvo, passos, aoTerminar, rotuloFim, titulo) {
     let i = 0;
     const desenhar = () => {
       const p = passos[i];
       const ultimo = i === passos.length - 1;
       alvo.innerHTML = `
         <div class="passo">
-          <div class="passo-num">Passo ${i + 1} de ${passos.length}</div>
+          <div class="passo-num">${titulo ? `<span class="como-pensar">${titulo}</span> · ` : ""}Passo ${i + 1} de ${passos.length}</div>
           <div class="kangu-fala"><span class="kangu">🦘</span><div class="balao">${esc(p.texto)}</div></div>
           <div class="cena-box">${window.KangooCenas.desenhar(p.cena)}</div>
           <div class="acoes">
@@ -159,6 +159,7 @@
         else if (a === "voltar") { i--; desenhar(); }
         else if (a === "fim" && aoTerminar) aoTerminar();
       }));
+      ajustarAltura();
     };
     desenhar();
   }
@@ -189,6 +190,7 @@
       <button class="botao secundario mini" id="reset-rascunho">↺ Recomeçar</button></div>`;
     window.KangooCenas.ativarRascunho(document.getElementById("rascunho"));
     document.getElementById("reset-rascunho").addEventListener("click", () => montarRascunho(alvo, cena));
+    ajustarAltura();
   }
 
   // ---------- teste de nível ----------
@@ -221,11 +223,15 @@
     const pontinhos = teste.lista.map((_, k) => `<span class="pontinho ${k < teste.i ? "feito" : k === teste.i ? "atual" : ""}"></span>`).join("");
     tela.innerHTML = `
       <div class="barra"><span>Desafio ${teste.i + 1} de ${teste.lista.length}</span><span class="pontinhos">${pontinhos}</span></div>
-      <div class="cartao">
-        <p class="enunciado">${esc(q.texto)}</p>
-        <div id="area-desenho"></div>
-        <div class="opcoes">${q.opcoes.map((o, k) => `<button class="opcao" data-acao="teste-responder" data-k="${k}"><b>(${LETRAS[k]})</b>${esc(o)}</button>`).join("")}</div>
-        <div id="extra"></div>
+      <div class="cartao questao">
+        <div class="q-esq">
+          <p class="enunciado">${esc(q.texto)}</p>
+          <div id="area-desenho"></div>
+        </div>
+        <div class="q-dir">
+          <div class="opcoes">${q.opcoes.map((o, k) => `<button class="opcao" data-acao="teste-responder" data-k="${k}"><b>(${LETRAS[k]})</b>${esc(o)}</button>`).join("")}</div>
+          <div id="extra"></div>
+        </div>
       </div>`;
     if (q.cena) montarRascunho(document.getElementById("area-desenho"), q.cena);
   }
@@ -244,6 +250,7 @@
     document.getElementById("extra").innerHTML = `
       <div class="kangu-fala"><span class="kangu">🦘</span><div class="balao">${certo ? "Mandou bem!" : "Anotado! Esse tipo de desafio a gente vai treinar junto."}</div></div>
       <div class="acoes"><button class="botao" data-acao="teste-proximo">${ultimo ? "Ver meu modo" : "Próximo desafio ▶"}</button></div>`;
+    ajustarAltura();
   }
 
   function resultadoTeste() {
@@ -314,13 +321,17 @@
     const tag = q.chefe ? '<span class="pontos-tag chefe-tag">👑 CHEFE</span>' : `<span class="pontos-tag">${q.pts} pontos</span>`;
     tela.innerHTML = `
       <div class="barra"><span>${q.chefe ? "Chefe da fase" : `Questão ${rodada.i + 1} de ${total - 1}`}</span><span class="tempo" id="tempo"></span></div>
-      <div class="cartao">
-        ${tag}
-        <p class="enunciado">${esc(q.texto)}</p>
-        <div id="area-desenho"></div>
-        <div class="opcoes">${q.opcoes.map((o, k) => `<button class="opcao" data-acao="responder" data-k="${k}"><b>(${LETRAS[k]})</b>${esc(o)}</button>`).join("")}</div>
-        <div id="extra"></div>
-        <div class="acoes" id="acoes-questao"><button class="botao secundario" data-acao="dica">🦘 Pedir ajuda ao Kangu ${estilo().dicaGratis ? "(grátis)" : "(vale metade)"}</button></div>
+      <div class="cartao questao">
+        <div class="q-esq">
+          ${tag}
+          <p class="enunciado">${esc(q.texto)}</p>
+          <div id="area-desenho"></div>
+        </div>
+        <div class="q-dir">
+          <div class="opcoes">${q.opcoes.map((o, k) => `<button class="opcao" data-acao="responder" data-k="${k}"><b>(${LETRAS[k]})</b>${esc(o)}</button>`).join("")}</div>
+          <div id="extra"></div>
+          <div class="acoes" id="acoes-questao"><button class="botao secundario" data-acao="dica">🦘 Pedir ajuda ao Kangu ${estilo().dicaGratis ? "(grátis)" : "(vale metade)"}</button></div>
+        </div>
       </div>`;
     const area = document.getElementById("area-desenho");
     if (q.cena) {
@@ -351,6 +362,7 @@
     document.getElementById("extra").innerHTML = `<div class="kangu-fala"><span class="kangu">🦘</span><div class="balao">Pense assim: ${esc(q.dica)}</div></div>`;
     const b = document.querySelector('[data-acao="dica"]');
     if (b) b.disabled = true;
+    ajustarAltura();
   }
 
   function responder(k) {
@@ -384,20 +396,38 @@
     if (certo) festejar();
     const ultima = rodada.i === rodada.lista.length - 1;
     const rotulo = ultima ? "Ver resultado" : (rodada.lista[rodada.i + 1].chefe ? "Enfrentar o chefe 👑" : "Próxima questão");
-    document.getElementById("extra").innerHTML = `<div class="solucao ${certo ? "ok" : "nao"}"><b>${titulo}</b></div>
-      <h3 class="como-pensar">🧠 Como pensar</h3><div id="passos-solucao"></div>`;
-    document.getElementById("acoes-questao").innerHTML = `<button class="botao secundario" data-acao="proxima">Pular para a ${ultima ? "pontuação" : "próxima"}</button>`;
+    document.getElementById("extra").innerHTML = `<div class="solucao ${certo ? "ok" : "nao"}"><b>${titulo}</b></div>`;
+    const acoes = document.getElementById("acoes-questao");
     const passos = q.passos || [{ texto: q.solucao || "" }];
-    const caixa = document.getElementById("passos-solucao");
-    if (estilo().solucaoAberta || !certo) {
-      stepper(caixa, passos, proxima, rotulo + " ▶");
-      document.querySelector(".como-pensar").scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
-      caixa.innerHTML = `<div class="acoes"><button class="botao" data-acao="proxima">${rotulo} ▶</button><button class="botao secundario" id="ver-solucao">Ver passo a passo</button></div>`;
-      document.getElementById("acoes-questao").innerHTML = "";
-      document.getElementById("ver-solucao").addEventListener("click", () => stepper(caixa, passos, proxima, rotulo + " ▶"));
+    // a solução passo a passo ocupa o lugar do rascunho, ao lado das opções
+    const abrirSolucao = () => {
+      const area = document.getElementById("area-desenho");
+      area.innerHTML = `<div id="passos-solucao"></div>`;
+      stepper(document.getElementById("passos-solucao"), passos, proxima, rotulo + " ▶", "🧠 Como pensar");
+      acoes.innerHTML = `<button class="botao secundario" data-acao="proxima">Pular para a ${ultima ? "pontuação" : "próxima"}</button>`;
+      if (!telaLarga()) area.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    if (estilo().solucaoAberta || !certo) abrirSolucao();
+    else {
+      acoes.innerHTML = `<button class="botao" data-acao="proxima">${rotulo} ▶</button><button class="botao secundario" id="ver-solucao">Ver passo a passo</button>`;
+      document.getElementById("ver-solucao").addEventListener("click", abrirSolucao);
+      ajustarAltura();
     }
   }
+
+  const telaLarga = () => window.matchMedia("(min-width: 900px)").matches;
+
+  // Em telas largas, encolhe o desenho da coluna da esquerda até a questão caber sem rolar a página.
+  function ajustarAltura() {
+    const svgs = [...document.querySelectorAll(".questao .q-esq svg.cena")];
+    svgs.forEach(s => { s.style.maxHeight = ""; });
+    if (!telaLarga() || !svgs.length) return;
+    const sobra = document.documentElement.scrollHeight - window.innerHeight;
+    if (sobra <= 0) return;
+    const svg = svgs[svgs.length - 1];
+    svg.style.maxHeight = Math.max(110, svg.getBoundingClientRect().height - sobra - 2) + "px";
+  }
+  window.addEventListener("resize", ajustarAltura);
 
   function festejar() {
     const el = document.createElement("div");

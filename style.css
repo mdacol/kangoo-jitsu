@@ -267,7 +267,7 @@ input[type=text] {
 .passo { animation: aparecer .35s ease-out; }
 .passo-num { color: var(--suave); font-weight: 800; font-size: 14px; }
 @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.como-pensar { margin-top: 18px; }
+.passo-num .como-pensar { color: var(--texto); font-size: 20px; }
 
 /* ---------- festa ao acertar ---------- */
 .festa { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
@@ -294,3 +294,43 @@ input[type=text] {
 .perfil small { display: block; color: var(--suave); font-size: 14px; margin-top: 6px; }
 .perfil.sel-estilo { border-color: var(--laranja); background: #fff4ea; }
 .cena svg, .cena { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+/* ---------- questão cabendo na tela ---------- */
+main:has(.questao) { padding-top: 14px; padding-bottom: 20px; }
+.questao .q-dir .acoes { margin-top: 12px; }
+.questao .solucao { margin-top: 12px; }
+.cena { max-height: max(150px, min(260px, calc(100vh - 380px))); }
+
+@media (min-width: 900px) {
+  main:has(.questao) { max-width: 1280px; }
+  .questao {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+    gap: 24px;
+    align-items: start;
+    padding: 16px 20px;
+  }
+  .questao .enunciado { margin: 8px 0 10px; }
+  .questao .q-esq .cena-box { margin: 6px 0; padding: 6px; }
+  .questao .q-esq .cena { max-height: max(180px, calc(100vh - 360px)); }
+  .questao .q-dir .opcoes { gap: 8px; }
+  .questao .opcao { padding: 10px 14px; }
+  .questao .rascunho-barra { margin: 0; }
+
+  .questao .passo .kangu-fala { margin: 6px 0; }
+  .questao .passo .kangu { font-size: 36px; }
+  .questao .passo .cena { max-height: max(150px, calc(100vh - 480px)); }
+}
+@media (min-width: 900px) {
+  body:has(.questao) .topo { padding: 6px 20px; }
+  .questao .passo .acoes { margin-top: 8px; }
+}
+@media (min-width: 900px) {
+  .questao .q-dir .kangu-fala { margin: 8px 0; }
+  .questao .q-dir .kangu { font-size: 34px; }
+}
+@media (min-width: 900px) and (max-height: 680px) {
+  .questao .opcao { padding: 7px 14px; }
+  .questao .enunciado { font-size: 19px; }
+  main:has(.questao) { padding-top: 8px; }
+}
