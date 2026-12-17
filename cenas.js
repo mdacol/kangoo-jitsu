@@ -34,7 +34,19 @@
     const leg = it.leg ? `<text x="${x}" y="${y + tam / 2 + 18}" text-anchor="middle" font-size="14" font-weight="700" class="legenda">${esc(it.leg)}</text>` : "";
     const risco = `<g class="risco"><line x1="${x - tam / 2}" y1="${y - tam / 2}" x2="${x + tam / 2}" y2="${y + tam / 2}"/><line x1="${x + tam / 2}" y1="${y - tam / 2}" x2="${x - tam / 2}" y2="${y + tam / 2}"/></g>`;
     const brilho = it.destaque ? `<circle cx="${x}" cy="${y}" r="${tam * 0.72}" class="brilho"/>` : "";
-    return `<g class="item ${it.riscado ? "riscado" : ""}" data-riscavel="1">${brilho}${conteudo}${leg}${risco}</g>`;
+    // Casas vazias ("?" ou "❓") podem receber fichas arrastadas (modo iniciante).
+    const vaga = it.rot === "?" || it.rot === "❓"
+      ? ` data-vaga="1" data-x="${x}" data-y="${y}" data-tam="${tam}" data-leg="${esc(it.leg)}"` : "";
+    return `<g class="item ${it.riscado ? "riscado" : ""}" data-riscavel="1"${vaga}>${brilho}${conteudo}${leg}${risco}</g>`;
+  }
+
+  // Desenho de uma casa vazia ou com uma ficha. A legenda da casa (ex.: "1º") sobe para cima da ficha.
+  function desenhoVaga(g, valor, semLegenda) {
+    const x = Number(g.dataset.x), y = Number(g.dataset.y), tam = Number(g.dataset.tam), leg = g.dataset.leg || "";
+    if (!valor) return item(x, y, "?" + (leg ? "|" + leg : ""), tam);
+    if (semLegenda) valor = lerItem(valor).rot;
+    const topo = leg ? `<text x="${x}" y="${y - tam / 2 - 8}" text-anchor="middle" font-size="13" font-weight="700" class="legenda-vaga">${esc(leg)}</text>` : "";
+    return `<circle cx="${x}" cy="${y}" r="${tam * 0.7}" class="vaga-cheia"/>${item(x, y, valor, tam)}${topo}`;
   }
 
   // ---------- balança ----------
@@ -86,7 +98,8 @@
         const w = (p.w || 1) * u;
         const riscado = String(p.rot)[0] === "~";
         const rot = riscado ? String(p.rot).slice(1) : p.rot;
-        svg += `<g class="item ${riscado ? "riscado" : ""}" data-riscavel="1"><rect x="${x}" y="${y}" width="${w - 3}" height="${h}" rx="8" class="${CORES[p.cor || "a"]}"/>
+        const vaga = rot === "?" ? ' data-vaga="texto"' : "";
+        svg += `<g class="item ${riscado ? "riscado" : ""}" data-riscavel="1"${vaga}><rect x="${x}" y="${y}" width="${w - 3}" height="${h}" rx="8" class="${CORES[p.cor || "a"]}"/>
           <text x="${x + w / 2}" y="${y + h / 2 + 7}" text-anchor="middle" font-size="18" font-weight="800" class="barra-txt">${esc(rot)}</text>
           <g class="risco"><line x1="${x + 4}" y1="${y + 4}" x2="${x + w - 7}" y2="${y + h - 4}"/></g></g>`;
         x += w;
@@ -228,5 +241,125 @@
     });
   }
 
-  window.KangooCenas = { desenhar, ativarRascunho };
+  // Fichas para arrastar até as casas "?" do desenho.
+  //   raiz     elemento com o desenho (svg)
+  //   bandeja  elemento onde as fichas ficam esperando
+  //   fichas   lista de itens no formato de item ("👧|Rita", "3", "🐔")
+  //   repetir  true quando a mesma ficha pode ir em várias casas (contar galinhas e cabras)
+  // Com repetir, a legenda da ficha (ex.: "2 pernas") aparece só na bandeja, para não encavalar no desenho.
+  // Arrastar uma ficha até uma casa encaixa; arrastar de uma casa para outra muda de lugar (ou troca);
+  // arrastar para fora ou tocar numa casa cheia devolve a ficha. Também dá para tocar na ficha e depois na casa.
+  function ativarFichas(raiz, bandeja, fichas, repetir) {
+    // Três tipos de casa: item "?" (fila, prédio, mesa), parte "?" das barras e casa vazia de tabela ou quadriculado.
+    const vagas = [...raiz.querySelectorAll('[data-vaga], [data-casa="1"], [data-casa="num"]')]
+      .filter(v => !v.dataset.casa || !v.querySelector("text").textContent);
+    if (!vagas.length || !fichas || !fichas.length) return;
+    let selecionada = null;
+
+    vagas.forEach(v => {
+      if (v.dataset.casa) { v.dataset.casa = "ficha"; v.dataset.vaga = "texto"; } // o toque para trocar ✓/✗ dá lugar às fichas
+      if (v.dataset.vaga === "texto") v.dataset.vazio = v.querySelector("text").textContent;
+      v.dataset.riscavel = "0"; v.classList.add("vaga"); v.style.cursor = "pointer";
+    });
+    bandeja.innerHTML = fichas.map((f, i) => {
+      const it = lerItem(f);
+      return `<button type="button" class="ficha-solta" data-i="${i}"><span class="ficha-rot">${esc(it.rot)}</span>${it.leg ? `<span class="ficha-leg">${esc(it.leg)}</span>` : ""}</button>`;
+    }).join("");
+    const botoes = [...bandeja.querySelectorAll(".ficha-solta")];
+
+    const usada = i => vagas.some(v => v.dataset.ficha === String(i));
+    function atualizar() {
+      botoes.forEach(b => {
+        b.classList.toggle("usada", !repetir && usada(b.dataset.i));
+        b.classList.toggle("selecionada", selecionada === b.dataset.i);
+      });
+      vagas.forEach(v => v.classList.toggle("convida", selecionada !== null && !v.dataset.ficha));
+    }
+    function por(v, i) {
+      if (v.dataset.vaga === "texto") {
+        const vazia = i === null || i === undefined;
+        const rot = vazia ? v.dataset.vazio : lerItem(fichas[i]).rot;
+        if (vazia) delete v.dataset.ficha; else v.dataset.ficha = String(i);
+        v.querySelector("text").textContent = rot;
+        v.classList.toggle("cheia", !vazia);
+        v.classList.toggle("sim", rot === "✓");
+        v.classList.toggle("nao", rot === "✗");
+      } else if (i === null || i === undefined) { delete v.dataset.ficha; v.classList.remove("cheia"); v.innerHTML = desenhoVaga(v, ""); }
+      else { v.dataset.ficha = String(i); v.classList.add("cheia"); v.innerHTML = desenhoVaga(v, fichas[i], repetir); }
+      v.classList.add("encaixou");
+      setTimeout(() => v.classList.remove("encaixou"), 250);
+    }
+    function colocar(v, i, origem) {
+      const antes = v.dataset.ficha;
+      if (!repetir) vagas.forEach(o => { if (o !== v && o.dataset.ficha === String(i)) por(o, null); });
+      por(v, i);
+      if (origem && origem !== v) por(origem, antes !== undefined && !repetir ? antes : null);
+      selecionada = null;
+      atualizar();
+    }
+
+    // Arrasto com uma cópia flutuante que segue o dedo ou o mouse.
+    function arrastar(ev, i, origem, aoTocar) {
+      ev.preventDefault();
+      const x0 = ev.clientX, y0 = ev.clientY;
+      let voando = null, alvo = null;
+      const achar = (x, y) => {
+        const el = document.elementFromPoint(x, y);
+        const v = el && el.closest && el.closest("[data-vaga]");
+        return v && raiz.contains(v) ? v : null;
+      };
+      const mover = e => {
+        if (!voando) {
+          if (Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return;
+          const it = lerItem(fichas[i]);
+          voando = document.createElement("div");
+          voando.className = "ficha-voando";
+          voando.innerHTML = `<span class="ficha-rot">${esc(it.rot)}</span>${it.leg ? `<span class="ficha-leg">${esc(it.leg)}</span>` : ""}`;
+          document.body.appendChild(voando);
+        }
+        voando.style.left = e.clientX + "px";
+        voando.style.top = e.clientY + "px";
+        const v = achar(e.clientX, e.clientY);
+        if (v !== alvo) { if (alvo) alvo.classList.remove("alvo"); alvo = v; if (alvo) alvo.classList.add("alvo"); }
+      };
+      const soltar = e => {
+        window.removeEventListener("pointermove", mover);
+        window.removeEventListener("pointerup", soltar);
+        window.removeEventListener("pointercancel", soltar);
+        if (alvo) alvo.classList.remove("alvo");
+        if (!voando) { aoTocar(); return; }
+        voando.remove();
+        const v = e.type === "pointercancel" ? null : achar(e.clientX, e.clientY);
+        if (v) { if (v !== origem) colocar(v, i, origem); }
+        else if (origem) { por(origem, null); atualizar(); }
+      };
+      window.addEventListener("pointermove", mover);
+      window.addEventListener("pointerup", soltar);
+      window.addEventListener("pointercancel", soltar);
+    }
+
+    botoes.forEach(b => {
+      b.style.touchAction = "none";
+      b.addEventListener("pointerdown", ev => {
+        if (b.classList.contains("usada")) return;
+        arrastar(ev, Number(b.dataset.i), null, () => {
+          selecionada = selecionada === b.dataset.i ? null : b.dataset.i;
+          atualizar();
+        });
+      });
+    });
+    vagas.forEach(v => {
+      v.addEventListener("pointerdown", ev => {
+        if (v.dataset.ficha !== undefined) {
+          arrastar(ev, Number(v.dataset.ficha), v, () => { por(v, null); atualizar(); });
+        } else if (selecionada !== null) {
+          ev.preventDefault();
+          colocar(v, Number(selecionada), null);
+        }
+      });
+    });
+    atualizar();
+  }
+
+  window.KangooCenas = { desenhar, ativarRascunho, ativarFichas };
 })();
