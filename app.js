@@ -15,7 +15,7 @@
 
   // Estilos de aprendizado, definidos pelo teste de nível.
   const ESTILOS = {
-    iniciante: { icone: "🌱", titulo: "Iniciante", tempo: 1.5, dicaGratis: true, desenhoAberto: true, solucaoAberta: true, licaoCompleta: true,
+    iniciante: { icone: "🌱", titulo: "Iniciante", guiada: true, tempo: 1.5, dicaGratis: true, desenhoAberto: true, solucaoAberta: true, licaoCompleta: true,
       desc: "Lição completa com desenhos, ajuda do Kangu sem perder pontos e solução passo a passo sempre aberta. Mais tempo para o bônus." },
     medio: { icone: "🌿", titulo: "Médio", tempo: 1, dicaGratis: false, desenhoAberto: true, solucaoAberta: true, licaoCompleta: true,
       desc: "Lição com desenhos, ajuda do Kangu vale metade dos pontos e solução passo a passo depois de cada questão." },
@@ -184,13 +184,35 @@
   }
 
   // Desenho de rascunho com botão de recomeçar. Itens podem ser riscados (toque) ou arrastados.
-  function montarRascunho(alvo, cena) {
+  // Com "fichas" (modo iniciante), aparece uma bandeja de fichas para arrastar até as casas "?".
+  function montarRascunho(alvo, cena, fichas) {
+    const comFichas = !!(fichas && fichas.lista && fichas.lista.length);
     alvo.innerHTML = `<div class="cena-box" id="rascunho">${window.KangooCenas.desenhar(cena)}</div>
-      <div class="rascunho-barra"><p class="dica-rascunho">✏️ Rascunho: toque para riscar ou marcar, arraste para mudar de lugar.</p>
+      ${comFichas ? '<p class="dica-rascunho dica-fichas">👆 Arraste cada ficha para o lugar certo, seguindo as pistas.</p><div class="bandeja" id="bandeja"></div>' : ""}
+      <div class="rascunho-barra"><p class="dica-rascunho">✏️ Rascunho: ${comFichas ? "toque numa ficha colocada para tirar." : "toque para riscar ou marcar, arraste para mudar de lugar."}</p>
       <button class="botao secundario mini" id="reset-rascunho">↺ Recomeçar</button></div>`;
-    window.KangooCenas.ativarRascunho(document.getElementById("rascunho"));
-    document.getElementById("reset-rascunho").addEventListener("click", () => montarRascunho(alvo, cena));
+    const raiz = document.getElementById("rascunho");
+    if (comFichas) window.KangooCenas.ativarFichas(raiz, document.getElementById("bandeja"), fichas.lista, fichas.repetir);
+    window.KangooCenas.ativarRascunho(raiz);
+    document.getElementById("reset-rascunho").addEventListener("click", () => montarRascunho(alvo, cena, fichas));
     ajustarAltura();
+  }
+
+  // Separa o enunciado em pistas (as frases com informação) e o que se pede (a frase com "?").
+  function partesEnunciado(texto) {
+    const frases = texto.split(/(?<=[.?!]["”]?)\s+(?=["“]?[A-ZÀ-Ý0-9])/).map(f => f.trim()).filter(Boolean);
+    const ehPergunta = f => /\?["”]?$/.test(f);
+    let perguntas = frases.filter(ehPergunta);
+    let pistas = frases.filter(f => !ehPergunta(f));
+    if (!perguntas.length && frases.length) { perguntas = [frases[frases.length - 1]]; pistas = frases.slice(0, -1); }
+    return { pergunta: perguntas.join(" "), pistas };
+  }
+
+  function leituraGuiada(q) {
+    const { pergunta, pistas } = partesEnunciado(q.texto);
+    return `<div class="o-que-pede"><span class="rotulo">🎯 O que se pede</span><p>${esc(pergunta)}</p></div>
+      ${pistas.length ? `<p class="rotulo-pistas">🔎 Pistas: leia uma de cada vez. Toque na pista quando já tiver usado.</p>
+      <ol class="pistas">${pistas.map((p, i) => `<li><button type="button" class="pista" data-pista="${i}"><span class="pista-num">${i + 1}</span><span class="pista-txt">${esc(p)}</span></button></li>`).join("")}</ol>` : ""}`;
   }
 
   // ---------- teste de nível ----------
@@ -319,7 +341,28 @@
     rodada.usouDica = false;
     rodada.respondida = false;
     const tag = q.chefe ? '<span class="pontos-tag chefe-tag">👑 CHEFE</span>' : `<span class="pontos-tag">${q.pts} pontos</span>`;
-    tela.innerHTML = `
+    const guiada = !!estilo().guiada;
+    const botaoDica = `<button class="botao secundario" data-acao="dica">🦘 Pedir ajuda ao Kangu ${estilo().dicaGratis ? "(grátis)" : "(vale metade)"}</button>`;
+    const opcoesHtml = q.opcoes.map((o, k) => `<button class="opcao" data-acao="responder" data-k="${k}"><b>(${LETRAS[k]})</b>${esc(o)}</button>`).join("");
+    if (guiada) {
+      // Modo iniciante: o foco é ler o que se pede e organizar as pistas.
+      // As alternativas ficam pequenas, no canto.
+      tela.innerHTML = `
+      <div class="barra"><span>${q.chefe ? "Chefe da fase" : `Questão ${rodada.i + 1} de ${total - 1}`}</span><span class="tempo" id="tempo"></span></div>
+      <div class="cartao questao guiada">
+        <div class="q-esq">
+          ${tag}
+          ${leituraGuiada(q)}
+          <div id="extra"></div>
+          <div class="acoes" id="acoes-questao">${botaoDica}</div>
+        </div>
+        <div class="q-dir">
+          <div id="area-desenho"></div>
+          <div class="respostas-canto"><span class="rotulo-respostas">Quando souber, responda:</span><div class="opcoes">${opcoesHtml}</div></div>
+        </div>
+      </div>`;
+      tela.querySelectorAll(".pista").forEach(b => b.addEventListener("click", () => b.classList.toggle("usada")));
+    } else tela.innerHTML = `
       <div class="barra"><span>${q.chefe ? "Chefe da fase" : `Questão ${rodada.i + 1} de ${total - 1}`}</span><span class="tempo" id="tempo"></span></div>
       <div class="cartao questao">
         <div class="q-esq">
@@ -328,14 +371,15 @@
           <div id="area-desenho"></div>
         </div>
         <div class="q-dir">
-          <div class="opcoes">${q.opcoes.map((o, k) => `<button class="opcao" data-acao="responder" data-k="${k}"><b>(${LETRAS[k]})</b>${esc(o)}</button>`).join("")}</div>
+          <div class="opcoes">${opcoesHtml}</div>
           <div id="extra"></div>
-          <div class="acoes" id="acoes-questao"><button class="botao secundario" data-acao="dica">🦘 Pedir ajuda ao Kangu ${estilo().dicaGratis ? "(grátis)" : "(vale metade)"}</button></div>
+          <div class="acoes" id="acoes-questao">${botaoDica}</div>
         </div>
       </div>`;
     const area = document.getElementById("area-desenho");
     if (q.cena) {
-      if (estilo().desenhoAberto) montarRascunho(area, q.cena);
+      const fichas = guiada && q.fichas ? { lista: q.fichas, repetir: !!q.fichasRepetir } : null;
+      if (estilo().desenhoAberto) montarRascunho(area, q.cena, fichas);
       else {
         area.innerHTML = '<div class="acoes" style="margin:6px 0 14px"><button class="botao secundario mini" id="abrir-desenho">✏️ Mostrar desenho</button></div>';
         document.getElementById("abrir-desenho").addEventListener("click", () => montarRascunho(area, q.cena));
@@ -419,7 +463,7 @@
 
   // Em telas largas, encolhe o desenho da coluna da esquerda até a questão caber sem rolar a página.
   function ajustarAltura() {
-    const svgs = [...document.querySelectorAll(".questao .q-esq svg.cena")];
+    const svgs = [...document.querySelectorAll(".questao #area-desenho svg.cena")];
     svgs.forEach(s => { s.style.maxHeight = ""; });
     if (!telaLarga() || !svgs.length) return;
     const sobra = document.documentElement.scrollHeight - window.innerHeight;

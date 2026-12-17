@@ -20,6 +20,14 @@ Depois de digitar o nome, o jogador faz 6 desafios curtos (sem pontos). O result
 
 O modo pode ser trocado no mapa, ou o teste refeito.
 
+No modo 🌱 Iniciante a questão é apresentada para ensinar a organizar o pensamento:
+
+- **O que se pede** aparece em destaque no alto: a criança lê primeiro o que precisa descobrir.
+- As outras frases do enunciado viram **pistas numeradas**. Ao tocar numa pista, ela fica marcada como usada.
+- Nas questões de ordem, fila, prédio ou mesa, há **fichas para arrastar** (os nomes, cores, cartas ou animais)
+  até as casas "?" do desenho. Também dá para tocar na ficha e depois na casa.
+- As alternativas ficam num quadro pequeno, no canto, sem destaque.
+
 ## Como funciona uma fase
 
 1. Lição ilustrada, passo a passo, com o truque da chave e o mascote Kangu.

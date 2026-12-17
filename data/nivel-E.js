@@ -10,6 +10,8 @@
 //   certa     índice (0 a 4) da alternativa correta
 //   dica      pergunta do Kangu que puxa o primeiro passo
 //   passos    solução ilustrada, mostrada passo a passo depois da resposta
+//   fichas    (opcional) fichas que a criança arrasta até as casas "?" do desenho, no modo iniciante
+//   fichasRepetir  (opcional) true quando a mesma ficha pode ir em várias casas
 //
 // A lição de cada fase também é uma lista de passos com desenhos.
 
@@ -100,6 +102,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 4, texto: "No sítio há galinhas e cabras. Ao todo são 10 cabeças e 28 pernas. Quantas cabras há?",
           cena: { tipo: "fila", itens: ["❓", "❓", "❓", "❓", "❓", "❓", "❓", "❓", "❓", "❓"], passo: 52, tam: 34, legenda: "10 animais, 28 pernas" },
+          fichas: ["🐔|2 pernas", "🐐|4 pernas"], fichasRepetir: true,
           opcoes: ["2", "3", "4", "5", "6"], certa: 2,
           dica: "Imagine que os 10 animais são galinhas. Quantas pernas seriam?",
           passos: [
@@ -110,6 +113,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 4, texto: "Numa sala há bancos de 2 lugares e bancos de 3 lugares. São 7 bancos e 17 lugares ao todo. Quantos bancos têm 3 lugares?",
           cena: { tipo: "fila", itens: ["?", "?", "?", "?", "?", "?", "?"], passo: 60, legenda: "7 bancos, 17 lugares" },
+          fichas: ["2", "3"], fichasRepetir: true,
           opcoes: ["2", "3", "4", "5", "6"], certa: 1,
           dica: "Imagine que todos os bancos têm 2 lugares. Quantos lugares faltam?",
           passos: [
@@ -164,6 +168,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 5, texto: "Num jogo, cada acerto vale 5 pontos e cada erro tira 2 pontos. Luana respondeu 10 perguntas e fez 29 pontos. Quantas perguntas ela acertou?",
           cena: { tipo: "fila", itens: ["?", "?", "?", "?", "?", "?", "?", "?", "?", "?"], passo: 52, tam: 34, legenda: "10 perguntas, 29 pontos" },
+          fichas: ["✅|+5", "❌|−2"], fichasRepetir: true,
           opcoes: ["5", "6", "7", "8", "9"], certa: 2,
           dica: "Teste uma alternativa: com 7 acertos, quantos erros? Quantos pontos?",
           passos: [
@@ -225,6 +230,7 @@ window.KANGOO_NIVEIS.E = {
       questoes: [
         { pts: 3, texto: "Quatro amigos estão numa fila. Fábio é o primeiro. Duda está logo atrás de Eli. Gabi não é a última. Quem é o último da fila?",
           cena: { tipo: "fila", itens: ["🧒|Fábio", "?", "?", "?"], legenda: "1º  →  último" },
+          fichas: ["👧|Duda", "👦|Eli", "👩|Gabi"],
           opcoes: ["Fábio", "Gabi", "Eli", "Duda", "Não dá para saber"], certa: 3,
           dica: "Eli e Duda andam sempre grudados. Onde cabe a Gabi?",
           passos: [
@@ -245,6 +251,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 3, texto: "Bruno é mais alto que Caio. Caio é mais alto que Davi. Quem é o mais baixo dos três?",
           cena: { tipo: "fila", itens: ["?", "?", "?"], legenda: "mais alto  →  mais baixo" },
+          fichas: ["🧑|Bruno", "👦|Caio", "🧒|Davi"],
           opcoes: ["Bruno", "Caio", "Davi", "Caio ou Davi", "Não dá para saber"], certa: 2,
           dica: "Coloque os três numa fila, do mais alto para o mais baixo.",
           passos: [
@@ -253,6 +260,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 3, texto: "Num prédio de 4 andares mora uma pessoa por andar. Rita mora acima de Tom e abaixo de Uli. Vera mora no último andar. Quem mora no primeiro andar?",
           cena: { tipo: "fila", vertical: true, itens: ["?", "?", "?", "?"], andares: ["4º", "3º", "2º", "1º"] },
+          fichas: ["👧|Rita", "👦|Tom", "🧑|Uli", "👩|Vera"],
           opcoes: ["Rita", "Tom", "Uli", "Vera", "Não dá para saber"], certa: 1,
           dica: "Comece pela Vera: onde ela mora?",
           passos: [
@@ -263,6 +271,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 3, texto: "Ana tirou nota maior que Bruna. Carla tirou nota menor que Dora e maior que Ana. Quem tirou a segunda maior nota?",
           cena: { tipo: "fila", itens: ["?", "?", "?", "?"], legenda: "menor nota  →  maior nota" },
+          fichas: ["👩|Ana", "👧|Bruna", "🧒|Carla", "👱|Dora"],
           opcoes: ["Ana", "Bruna", "Carla", "Dora", "Não dá para saber"], certa: 2,
           dica: "Monte a fila das notas, da menor para a maior.",
           passos: [
@@ -301,6 +310,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 4, texto: "Quatro crianças sentam numa mesa redonda com 4 cadeiras. Ana está em frente a Beto. Caio está à direita de Ana. Quem está à esquerda de Ana?",
           cena: { tipo: "roda", lugares: ["👩|Ana", "?", "?", "?"] },
+          fichas: ["🧑|Beto", "🧒|Caio", "👦|Davi"],
           opcoes: ["Beto", "Caio", "Davi", "Beto ou Davi", "Não dá para saber"], certa: 2,
           dica: "Quem está em frente de Ana pode estar ao lado dela?",
           passos: [
@@ -311,6 +321,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 4, texto: "Quatro times jogaram um campeonato. O Azul ficou à frente do Verde. O Amarelo ficou logo atrás do Azul. O Vermelho não foi nem o primeiro nem o último. Quem ficou em último?",
           cena: { tipo: "fila", itens: ["?|1º", "?|2º", "?|3º", "?|4º"] },
+          fichas: ["🔵|Azul", "🟢|Verde", "🟡|Amarelo", "🔴|Vermelho"],
           opcoes: ["Azul", "Verde", "Amarelo", "Vermelho", "Não dá para saber"], certa: 1,
           dica: "Quem pode ficar em 1º lugar? Teste cada time.",
           passos: [
@@ -331,6 +342,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 5, texto: "Cinco corredores, A, B, C, D e E, terminaram uma corrida sem empates. A chegou antes de B, mas depois de C. D chegou logo depois de B. E não foi nem o primeiro nem o último. Quem ganhou a corrida?",
           cena: { tipo: "fila", itens: ["?|1º", "?|2º", "?|3º", "?|4º", "?|5º"], passo: 70 },
+          fichas: ["A", "B", "C", "D", "E"],
           opcoes: ["A", "B", "C", "D", "E"], certa: 2,
           dica: "Quem chegou antes de todos os outros? Risque quem não pode ser o 1º.",
           passos: [
@@ -351,6 +363,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 5, texto: "Cinco cartas com os números 1, 2, 3, 4 e 5 estão numa fila. A soma das duas primeiras é 3. A carta do meio é par. A última carta é maior que a quarta. Qual é o número da quarta carta?",
           cena: { tipo: "fila", itens: ["?|1ª", "?|2ª", "?|3ª", "?|4ª", "?|5ª"], passo: 70 },
+          fichas: ["1", "2", "3", "4", "5"],
           opcoes: ["1", "2", "3", "4", "5"], certa: 2,
           dica: "Quais duas cartas somam 3?",
           passos: [
@@ -372,6 +385,7 @@ window.KANGOO_NIVEIS.E = {
       ],
       chefe: { pts: 5, texto: "Ana, Beto, Caio, Duda e Eva sentam em volta de uma mesa redonda. Ana está ao lado de Beto. Caio não está ao lado de Ana. Duda não está ao lado de Beto. Eva não está ao lado de Ana nem de Beto. Quem está ao lado de Eva?",
         cena: { tipo: "roda", lugares: ["👩|Ana", "🧑|Beto", "?", "?", "?"] },
+        fichas: ["🧒|Caio", "👧|Duda", "👱|Eva"],
         opcoes: ["Ana e Beto", "Beto e Caio", "Caio e Duda", "Ana e Duda", "Beto e Duda"], certa: 2,
         dica: "Ana tem dois vizinhos. Um é o Beto. Quem pode ser o outro?",
         passos: [
