@@ -26,6 +26,8 @@ No modo 🌱 Iniciante a questão é apresentada para ensinar a organizar o pens
 - As outras frases do enunciado viram **pistas numeradas**. Ao tocar numa pista, ela fica marcada como usada.
 - Nas questões de ordem, fila, prédio ou mesa, há **fichas para arrastar** (os nomes, cores, cartas ou animais)
   até as casas "?" do desenho. Também dá para tocar na ficha e depois na casa.
+  Nas tabelas de detetive as fichas são ✓ e ✗, no quadriculado são números, e nas barras são valores.
+  Na balança, o raciocínio continua sendo riscar o que é igual dos dois lados.
 - As alternativas ficam num quadro pequeno, no canto, sem destaque.
 
 ## Como funciona uma fase

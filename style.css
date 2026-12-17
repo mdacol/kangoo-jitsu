@@ -400,3 +400,5 @@ main:has(.questao) { padding-top: 14px; padding-bottom: 20px; }
   .questao.guiada .o-que-pede { margin-top: 8px; }
   .questao.guiada #area-desenho .cena-box .cena { max-height: max(200px, calc(100vh - 420px)); }
 }
+.cena .vaga.alvo rect, .cena .vaga.convida rect { stroke: var(--azul); stroke-width: 3; }
+.cena .casa.vaga:not(.cheia) rect { fill: #fffaf3; stroke-dasharray: 5 4; }

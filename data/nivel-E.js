@@ -72,6 +72,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 3, texto: "Ana tem 4 figurinhas a mais que Beto. Juntos, eles têm 20 figurinhas. Quantas figurinhas tem Ana?",
           cena: { tipo: "barras", linhas: [{ nome: "Ana", partes: [{ rot: "?", w: 3 }, { rot: "4", w: 1, cor: "b" }] }, { nome: "Beto", partes: [{ rot: "?", w: 3 }] }], total: "Juntos: 20" },
+          fichas: ["4", "6", "8", "10", "12"], fichasRepetir: true,
           opcoes: ["8", "10", "12", "14", "16"], certa: 2,
           dica: "E se você tirasse as 4 figurinhas a mais da Ana?",
           passos: [
@@ -241,6 +242,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 3, texto: "Três crianças usam camisetas azul, verde e vermelha. Léo não usa azul. Mia usa verde. Qual é a cor da camiseta de Nico?",
           cena: { tipo: "tabela", linhas: ["Léo", "Mia", "Nico"], colunas: ["🔵", "🟢", "🔴"] },
+          fichas: ["✓", "✗"], fichasRepetir: true,
           opcoes: ["Azul", "Verde", "Vermelha", "Azul ou vermelha", "Não dá para saber"], certa: 0,
           dica: "Comece pela pista que já decide alguma coisa: a da Mia.",
           passos: [
@@ -280,6 +282,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 4, texto: "Três caixas têm etiquetas: \"balas\", \"chicletes\" e \"misturado\". Todas as etiquetas estão erradas. A caixa com etiqueta \"balas\" tem só chicletes. O que tem a caixa com etiqueta \"chicletes\"?",
           cena: { tipo: "tabela", margem: 150, linhas: ["etiqueta balas", "etiqueta chicletes", "etiqueta misturado"], colunas: ["só 🍬", "só 🟣", "🍬+🟣"] },
+          fichas: ["✓", "✗"], fichasRepetir: true,
           opcoes: ["Só balas", "Só chicletes", "Balas e chicletes misturados", "Está vazia", "Não dá para saber"], certa: 2,
           dica: "O que a caixa com etiqueta \"misturado\" NÃO pode ter?",
           passos: [
@@ -290,6 +293,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 4, texto: "Neste quadriculado, cada linha e cada coluna deve ter os números 1, 2 e 3. Qual número vai na casa amarela?",
           cena: { tipo: "grade", celulas: [["1", "", ""], ["", "3", ""], ["", "", "2"]], destaque: [[2, 0]] },
+          fichas: ["1", "2", "3"], fichasRepetir: true,
           opcoes: ["1", "2", "3", "Pode ser 1 ou 3", "Não dá para saber"], certa: 2,
           dica: "Olhe a casa do canto de cima à direita: a linha já tem 1, e a coluna já tem 2.",
           passos: [
@@ -300,6 +304,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 4, texto: "Um dos três irmãos comeu o bolo. Léo diz: \"Foi a Mia.\" Mia diz: \"Não fui eu.\" Nico diz: \"Não fui eu.\" Só um deles diz a verdade. Quem comeu o bolo?",
           cena: { tipo: "tabela", margem: 130, linhas: ["Se foi Léo", "Se foi Mia", "Se foi Nico"], colunas: ["Léo", "Mia", "Nico"] },
+          fichas: ["✓", "✗"], fichasRepetir: true,
           opcoes: ["Léo", "Mia", "Nico", "Léo ou Nico", "Não dá para saber"], certa: 2,
           dica: "Teste um culpado de cada vez. Quantos estariam dizendo a verdade?",
           passos: [
@@ -332,6 +337,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 5, texto: "Lia, Mel e Nina têm 8, 9 e 10 anos, não nessa ordem. Lia é mais velha que Mel e mais velha que Nina. Nina não tem 8 anos. Quantos anos tem Mel?",
           cena: { tipo: "tabela", linhas: ["Lia", "Mel", "Nina"], colunas: ["8", "9", "10"] },
+          fichas: ["✓", "✗"], fichasRepetir: true,
           opcoes: ["8", "9", "10", "8 ou 9", "Não dá para saber"], certa: 0,
           dica: "Lia é mais velha que as outras duas. Quantos anos ela tem?",
           passos: [
@@ -374,6 +380,7 @@ window.KANGOO_NIVEIS.E = {
           ] },
         { pts: 5, texto: "Igor, Júlia, Kátia e Léo têm um animal cada: gato, cão, peixe e pássaro. O animal de Igor não tem pelos. O animal de Júlia voa. Kátia não tem gato. Quem tem o cão?",
           cena: { tipo: "tabela", linhas: ["Igor", "Júlia", "Kátia", "Léo"], colunas: ["🐱", "🐶", "🐟", "🐦"] },
+          fichas: ["✓", "✗"], fichasRepetir: true,
           opcoes: ["Igor", "Júlia", "Kátia", "Léo", "Não dá para saber"], certa: 2,
           dica: "Comece pela Júlia: qual animal voa?",
           passos: [

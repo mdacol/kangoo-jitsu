@@ -98,7 +98,8 @@
         const w = (p.w || 1) * u;
         const riscado = String(p.rot)[0] === "~";
         const rot = riscado ? String(p.rot).slice(1) : p.rot;
-        svg += `<g class="item ${riscado ? "riscado" : ""}" data-riscavel="1"><rect x="${x}" y="${y}" width="${w - 3}" height="${h}" rx="8" class="${CORES[p.cor || "a"]}"/>
+        const vaga = rot === "?" ? ' data-vaga="texto"' : "";
+        svg += `<g class="item ${riscado ? "riscado" : ""}" data-riscavel="1"${vaga}><rect x="${x}" y="${y}" width="${w - 3}" height="${h}" rx="8" class="${CORES[p.cor || "a"]}"/>
           <text x="${x + w / 2}" y="${y + h / 2 + 7}" text-anchor="middle" font-size="18" font-weight="800" class="barra-txt">${esc(rot)}</text>
           <g class="risco"><line x1="${x + 4}" y1="${y + 4}" x2="${x + w - 7}" y2="${y + h - 4}"/></g></g>`;
         x += w;
@@ -249,11 +250,17 @@
   // Arrastar uma ficha até uma casa encaixa; arrastar de uma casa para outra muda de lugar (ou troca);
   // arrastar para fora ou tocar numa casa cheia devolve a ficha. Também dá para tocar na ficha e depois na casa.
   function ativarFichas(raiz, bandeja, fichas, repetir) {
-    const vagas = [...raiz.querySelectorAll("[data-vaga]")];
+    // Três tipos de casa: item "?" (fila, prédio, mesa), parte "?" das barras e casa vazia de tabela ou quadriculado.
+    const vagas = [...raiz.querySelectorAll('[data-vaga], [data-casa="1"], [data-casa="num"]')]
+      .filter(v => !v.dataset.casa || !v.querySelector("text").textContent);
     if (!vagas.length || !fichas || !fichas.length) return;
     let selecionada = null;
 
-    vagas.forEach(v => { v.dataset.riscavel = "0"; v.classList.add("vaga"); v.style.cursor = "pointer"; });
+    vagas.forEach(v => {
+      if (v.dataset.casa) { v.dataset.casa = "ficha"; v.dataset.vaga = "texto"; } // o toque para trocar ✓/✗ dá lugar às fichas
+      if (v.dataset.vaga === "texto") v.dataset.vazio = v.querySelector("text").textContent;
+      v.dataset.riscavel = "0"; v.classList.add("vaga"); v.style.cursor = "pointer";
+    });
     bandeja.innerHTML = fichas.map((f, i) => {
       const it = lerItem(f);
       return `<button type="button" class="ficha-solta" data-i="${i}"><span class="ficha-rot">${esc(it.rot)}</span>${it.leg ? `<span class="ficha-leg">${esc(it.leg)}</span>` : ""}</button>`;
@@ -269,7 +276,15 @@
       vagas.forEach(v => v.classList.toggle("convida", selecionada !== null && !v.dataset.ficha));
     }
     function por(v, i) {
-      if (i === null || i === undefined) { delete v.dataset.ficha; v.classList.remove("cheia"); v.innerHTML = desenhoVaga(v, ""); }
+      if (v.dataset.vaga === "texto") {
+        const vazia = i === null || i === undefined;
+        const rot = vazia ? v.dataset.vazio : lerItem(fichas[i]).rot;
+        if (vazia) delete v.dataset.ficha; else v.dataset.ficha = String(i);
+        v.querySelector("text").textContent = rot;
+        v.classList.toggle("cheia", !vazia);
+        v.classList.toggle("sim", rot === "✓");
+        v.classList.toggle("nao", rot === "✗");
+      } else if (i === null || i === undefined) { delete v.dataset.ficha; v.classList.remove("cheia"); v.innerHTML = desenhoVaga(v, ""); }
       else { v.dataset.ficha = String(i); v.classList.add("cheia"); v.innerHTML = desenhoVaga(v, fichas[i], repetir); }
       v.classList.add("encaixou");
       setTimeout(() => v.classList.remove("encaixou"), 250);
